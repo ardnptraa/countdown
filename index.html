@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Countdown Ulang Tahun + Musik</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      text-align: center;
+    }
+    .card {
+      background: rgba(255,255,255,0.15);
+      padding: 25px;
+      border-radius: 15px;
+      width: 330px;
+      backdrop-filter: blur(10px);
+    }
+    h1 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+    select, input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+    }
+    button {
+      background: #fff;
+      color: #ff4b7d;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .countdown {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    .time-box {
+      background: rgba(0,0,0,0.25);
+      padding: 10px;
+      border-radius: 10px;
+      width: 70px;
+    }
+    .time-box h2 {
+      font-size: 22px;
+    }
+    .time-box p {
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>🎉 Countdown Ulang Tahun Sayangku</h1>
+
+  <input type="date" id="birthday">
+  <select id="timezone">
+    <option value="7">WIB (UTC +7)</option>
+    <option value="8">WITA (UTC +8)</option>
+    <option value="9">WIT (UTC +9)</option>
+  </select>
+
+  <button onclick="toggleMusic()">🎶 Play / Pause Musik</button>
+
+  <div class="countdown">
+    <div class="time-box"><h2 id="days">0</h2><p>Hari</p></div>
+    <div class="time-box"><h2 id="hours">0</h2><p>Jam</p></div>
+    <div class="time-box"><h2 id="minutes">0</h2><p>Menit</p></div>
+    <div class="time-box"><h2 id="seconds">0</h2><p>Detik</p></div>
+  </div>
+</div>
+
+<!-- AUDIO -->
+<audio id="bgMusic" loop>
+  <source src="One Direction - What Makes You Beautiful (Official Video).mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const birthdayInput = document.getElementById("birthday");
+  const timezoneSelect = document.getElementById("timezone");
+  const music = document.getElementById("bgMusic");
+
+  function toggleMusic() {
+    if (music.paused) {
+      music.play();
+    } else {
+      music.pause();
+    }
+  }
+
+  function updateCountdown() {
+    if (!birthdayInput.value) return;
+
+    const tz = Number(timezoneSelect.value);
+
+    const nowUTC = new Date(
+      new Date().getTime() + new Date().getTimezoneOffset() * 60000
+    );
+    const now = new Date(nowUTC.getTime() + tz * 3600000);
+
+    const birth = new Date(birthdayInput.value);
+    let target = new Date(
+      now.getFullYear(),
+      birth.getMonth(),
+      birth.getDate(),
+      0, 0, 0
+    );
+
+    if (target < now) target.setFullYear(target.getFullYear() + 1);
+
+    const diff = target - now;
+
+    document.getElementById("days").innerText =
+      Math.floor(diff / (1000 * 60 * 60 * 24));
+    document.getElementById("hours").innerText =
+      Math.floor((diff / (1000 * 60 * 60)) % 24);
+    document.getElementById("minutes").innerText =
+      Math.floor((diff / (1000 * 60)) % 60);
+    document.getElementById("seconds").innerText =
+      Math.floor((diff / 1000) % 60);
+  }
+
+  setInterval(updateCountdown, 1000);
+</script>
+
+</body>
+</html>
